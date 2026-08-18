@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Resource Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-box h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .add-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #219150;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .resource-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .resource-card h3 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .resource-card p {
+            margin: 8px 0;
+        }
+
+        .category {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Classroom Resource Manager</h1>
+    <p>Manage classroom learning resources easily</p>
+</header>
+
+<div class="container">
+
+    <div class="form-box">
+        <h2>Add Classroom Resource</h2>
+
+        <div class="form-group">
+            <label>Resource Name</label>
+            <input type="text" id="resourceName" placeholder="Enter resource name">
+        </div>
+
+        <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="Enter subject">
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select id="category">
+                <option value="Notes">Notes</option>
+                <option value="Book">Book</option>
+                <option value="Video">Video</option>
+                <option value="Assignment">Assignment</option>
+                <option value="Presentation">Presentation</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Resource Link</label>
+            <input type="text" id="resourceLink" placeholder="Enter resource URL">
+        </div>
+
+        <button class="add-btn" onclick="addResource()">
+            Add Resource
+        </button>
+    </div>
+
+    <div class="form-box">
+        <h2>Available Resources</h2>
+
+        <div class="search-box">
+            <input type="text"
+                   id="search"
+                   placeholder="🔍 Search resources..."
+                   onkeyup="displayResources()">
+        </div>
+
+        <div id="resourceList" class="resources"></div>
+    </div>
+
+</div>
+
+<script>
+
+    let resources = [
+        {
+            name: "Data Structures Notes",
+            subject: "Computer Science",
+            category: "Notes",
+            link: "https://example.com"
+        },
+        {
+            name: "HTML Tutorial",
+            subject: "Web Technology",
+            category: "Video",
+            link: "https://example.com"
+        },
+        {
+            name: "Database Management Book",
+            subject: "DBMS",
+            category: "Book",
+            link: "https://example.com"
+        }
+    ];
+
+    function displayResources() {
+
+        const list = document.getElementById("resourceList");
+        const search = document.getElementById("search").value.toLowerCase();
+
+        list.innerHTML = "";
+
+        const filteredResources = resources.filter(resource =>
+            resource.name.toLowerCase().includes(search) ||
+            resource.subject.toLowerCase().includes(search) ||
+            resource.category.toLowerCase().includes(search)
+        );
+
+        if (filteredResources.length === 0) {
+            list.innerHTML = `
+                <div class="empty">
+                    <h3>No resources found</h3>
+                    <p>Try another search.</p>
+                </div>
+            `;
+            return;
+        }
+
+        filteredResources.forEach((resource, index) => {
+
+            const card = document.createElement("div");
+            card.className = "resource-card";
+
+            card.innerHTML = `
+                <h3>${resource.name}</h3>
+
+                <p>
+                    <strong>Subject:</strong>
+                    ${resource.subject}
+                </p>
+
+                <p>
+                    <span class="category">
+                        ${resource.category}
+                    </span>
+                </p>
+
+                <p>
+                    <a href="${resource.link}"
+                       target="_blank">
+                       Open Resource
+                    </a>
+                </p>
+
+                <button class="delete-btn"
+                        onclick="deleteResource(${index})">
+                        Delete
+                </button>
+            `;
+
+            list.appendChild(card);
+        });
+    }
+
+    function addResource() {
+
+        const name = document.getElementById("resourceName").value;
+        const subject = document.getElementById("subject").value;
+        const category = document.getElementById("category").value;
+        const link = document.getElementById("resourceLink").value;
+
+        if (name === "" || subject === "" || link === "") {
+            alert("Please fill all required fields.");
+            return;
+        }
+
+        const newResource = {
+            name: name,
+            subject: subject,
+            category: category,
+            link: link
+        };
+
+        resources.push(newResource);
+
+        document.getElementById("resourceName").value = "";
+        document.getElementById("subject").value = "";
+        document.getElementById("resourceLink").value = "";
+
+        displayResources();
+
+        alert("Resource added successfully!");
+    }
+
+    function deleteResource(index) {
+
+        if (confirm("Are you sure you want to delete this resource?")) {
+            resources.splice(index, 1);
+            displayResources();
+        }
+    }
+
+    displayResources();
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
